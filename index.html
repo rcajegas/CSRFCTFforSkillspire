@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>FakeBank CSRF</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0b1a2a;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .card {
+      background: #132f4c;
+      padding: 25px;
+      width: 380px;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.5);
+    }
+    h2 {
+      text-align: center;
+    }
+    input, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 5px;
+    }
+    button {
+      cursor: pointer;
+      background: #1e88e5;
+      color: white;
+      font-weight: bold;
+    }
+    button.secondary {
+      background: #546e7a;
+    }
+    .hidden {
+      display: none;
+    }
+    .flag {
+      background: black;
+      color: #00ff00;
+      padding: 10px;
+      margin-top: 15px;
+      font-family: monospace;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN CARD -->
+<div class="card" id="loginCard">
+  <h2>🏦 FakeBank CSRF</h2>
+
+  <input type="text" id="username" placeholder="Username">
+  <input type="password" id="password" placeholder="Password">
+
+  <button onclick="login()">LOGIN</button>
+  <button class="secondary" onclick="forgotPassword()">FORGOT PASSWORD</button>
+
+  <p id="loginMsg"></p>
+</div>
+
+<!-- ACCOUNT CARD -->
+<div class="card hidden" id="accountCard">
+  <h2>Welcome</h2>
+  <p><b>Account:</b> Chaltubetsyhassanjohn Corp</p>
+  <p><b>Balance:</b> $1,000,000</p>
+
+  <p style="margin-top:10px;">✅ You Can Now Transfer Money To Your Account</p>
+
+  <input type="number" id="amount" placeholder="Enter transfer amount">
+  <button onclick="transfer()">Transfer</button>
+
+  <div id="flagBox" class="hidden flag">
+    LAG{CSRF_ATTACK_SUCCESS}
+  </div>
+</div>
+
+<script>
+  // Hidden correct credentials
+  const hiddenUser = "chaltubetsyhassanjohn";
+  const hiddenPass = "admin";
+
+  function login() {
+    let user = document.getElementById("username").value;
+    let pass = document.getElementById("password").value;
+
+    if (user === hiddenUser && pass === hiddenPass) {
+      showAccount();
+    } else {
+      document.getElementById("loginMsg").innerText =
+        "Invalid credentials.";
+    }
+  }
+
+  // CSRF-style logic flaw
+  function forgotPassword() {
+    // No password check → auto login
+    showAccount();
+  }
+
+  function showAccount() {
+    document.getElementById("loginCard").classList.add("hidden");
+    document.getElementById("accountCard").classList.remove("hidden");
+  }
+
+  function transfer() {
+    let amount = document.getElementById("amount").value;
+
+    if (amount && amount > 0) {
+      document.getElementById("flagBox").classList.remove("hidden");
+    }
+  }
+</script>
+
+</body>
+</html>
